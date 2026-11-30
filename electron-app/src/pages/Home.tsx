@@ -1,13 +1,21 @@
-import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
 
 import RecordingIcon from "../assets/recording.svg?react";
 import RecordingTimer from "../RecordingTimer";
 import AudioCaptureSelect from "../AudioCaptureSelect";
+import type { RecordingContext } from "../AppLayout";
 
 function Home() {
-  const [recording, setRecording] = useState(false);
-  const [isPidSelected, setIsPidSelected] = useState(false);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const {
+    recording,
+    setRecording,
+    isPidSelected,
+    setIsPidSelected,
+    isLoading,
+    setIsLoading,
+    elapsedMs,
+    resetElapsed,
+  } = useOutletContext<RecordingContext>();
 
   return (
     <main className="page home-page">
@@ -44,6 +52,8 @@ function Home() {
             setRecording={setRecording}
             isPidSelected={isPidSelected}
             isLoading={isLoading}
+            elapsedMs={elapsedMs}
+            resetElapsed={resetElapsed}
           />
         </div>
       </section>
