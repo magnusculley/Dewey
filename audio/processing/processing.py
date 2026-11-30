@@ -64,12 +64,19 @@ print(result["segments"]) # segments are now assigned speaker IDs
 """
 
 from nemo.collections.asr.models import ASRModel
-
+ 
 start_time = time.perf_counter()
 asr_ast_model = ASRModel.from_pretrained(model_name="nvidia/canary-1b-v2")
 
-output = asr_ast_model.transcribe(['audio/processing/17-530.wav'], source_lang='en', target_lang='en')
+output = asr_ast_model.transcribe(['audio/processing/17-530.wav'], source_lang='en', target_lang='en', TimeStamps=True, pin_memory=False, batch_size=1, num_workers=4)
+# word_timestamps = output[0].timestamp['word'] # word level timestamps for first sample
+# segment_timestamps = output[0].timestamp['segment']
+
+# for stamp in segment_timestamps:
+#     print(f"{stamp['start']}s - {stamp['end']}s : {stamp['segment']}")
 print(output[0].text)
+
+
 
 elapsed_time = time.perf_counter() - start_time
 print(f"Processing completed in {elapsed_time:.2f} seconds")
