@@ -1,8 +1,6 @@
-import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 function ApiDummyPage() {
-  const navigate = useNavigate();
   const [provider, setProvider] = useState("OpenAI");
   const [apiKey, setApiKey] = useState("");
   const [verified, setVerified] = useState(false);
@@ -57,9 +55,14 @@ function ApiDummyPage() {
 
   return (
     <main className="api-page">
-      <button onClick={() => navigate(-1)}>Back</button>
-      <section className="api-settings" aria-labelledby="api-settings-title">
-        <h1 id="api-settings-title">API settings</h1>
+      <header className="page-header">
+        <p className="eyebrow">DEWEY / SETTINGS</p>
+        <h1>API settings</h1>
+        <p className="page-description">
+          Connect a provider and choose the model for your transcripts.
+        </p>
+      </header>
+      <section className="api-settings" aria-label="API provider settings">
         <label className="api-field" htmlFor="api-provider">
           Provider
           <select
@@ -93,6 +96,7 @@ function ApiDummyPage() {
               }}
             />
             <button
+              className="button button-secondary"
               type="button"
               onClick={() => void verifyApiKey()}
               disabled={!apiKey.trim() || isVerifying}

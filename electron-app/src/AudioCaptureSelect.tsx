@@ -52,9 +52,13 @@ function AudioCaptureSelect({
   }
 
   return (
-    <>
-      Loading: {isLoading}
-      <select onChange={(e) => handlePidChange(Number(e.target.value))}>
+    <label className="select-field" htmlFor="audio-process">
+      <span>Select audio input</span>
+      <select
+        id="audio-process"
+        onChange={(e) => handlePidChange(Number(e.target.value))}
+        disabled={isLoading}
+      >
         <option value="" key="default">--Select an audio source--</option>
         {processList.map((p) => (
           <option value={p.pid} key={p.pid}>
@@ -62,7 +66,8 @@ function AudioCaptureSelect({
           </option>
         ))}
       </select>
-    </>
+      {isLoading && <span className="field-hint" role="status">Loading audio sources...</span>}
+    </label>
   );
 }
 
