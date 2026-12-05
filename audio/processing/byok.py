@@ -30,7 +30,7 @@ class LLM:
     def set_and_verify_api_key(self, api_key: str, provider: str):
         from any_llm import AnyLLM
 
-        self.client = AnyLLM.create(provider=provider, api_key=api_key)
+        self.client = AnyLLM.create(provider=provider.lower(), api_key=api_key)
         self.provider = provider
         self.api_key = api_key
         # verify key by trying to list models
