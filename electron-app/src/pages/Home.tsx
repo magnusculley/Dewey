@@ -13,8 +13,8 @@ function Home() {
     setRecordingTransitioning,
     paused,
     setPaused,
-    isPidSelected,
-    setIsPidSelected,
+    selectedPid,
+    setSelectedPid,
     isLoading,
     setIsLoading,
     elapsedMs,
@@ -35,7 +35,8 @@ function Home() {
           <AudioCaptureSelect
             recording={recording}
             recordingTransitioning={recordingTransitioning}
-            setIsPidSelected={setIsPidSelected}
+            selectedPid={selectedPid}
+            setSelectedPid={setSelectedPid}
             setIsLoading={setIsLoading}
             isLoading={isLoading}
           />
@@ -62,7 +63,7 @@ function Home() {
             setRecordingTransitioning={setRecordingTransitioning}
             paused={paused}
             setPaused={setPaused}
-            isPidSelected={isPidSelected}
+            isPidSelected={selectedPid !== null}
             isLoading={isLoading}
             elapsedMs={elapsedMs}
           />

@@ -9,8 +9,8 @@ export interface RecordingContext {
   setRecordingTransitioning: React.Dispatch<React.SetStateAction<boolean>>;
   paused: boolean;
   setPaused: React.Dispatch<React.SetStateAction<boolean>>;
-  isPidSelected: boolean;
-  setIsPidSelected: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedPid: number | null;
+  setSelectedPid: React.Dispatch<React.SetStateAction<number | null>>;
   isLoading: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
   elapsedMs: number;
@@ -21,7 +21,7 @@ function AppLayout() {
   const [recording, setRecording] = useState(false);
   const [recordingTransitioning, setRecordingTransitioning] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [isPidSelected, setIsPidSelected] = useState(false);
+  const [selectedPid, setSelectedPid] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const elapsedBeforeStartRef = useRef(0);
@@ -60,8 +60,8 @@ function AppLayout() {
     setRecordingTransitioning,
     paused,
     setPaused,
-    isPidSelected,
-    setIsPidSelected,
+    selectedPid,
+    setSelectedPid,
     isLoading,
     setIsLoading,
     elapsedMs,
@@ -103,7 +103,7 @@ function AppLayout() {
             setRecordingTransitioning={setRecordingTransitioning}
             paused={paused}
             setPaused={setPaused}
-            isPidSelected={isPidSelected}
+            isPidSelected={selectedPid !== null}
             isLoading={isLoading}
             elapsedMs={elapsedMs}
             compact
