@@ -2,13 +2,22 @@ import uvicorn
 from capture import pids_capture
 from fastapi import FastAPI
 from pydantic import BaseModel
+from contextlib import asynccontextmanager
+from concurrent.futures import ThreadPoolExecutor
+from processing.processing import load_transcribe_models, transcribe_audio
 from capture.app_capture import AppCapture
 from capture.mic_capture import MicCapture
+    
 
 class SelectedProcess(BaseModel):
     pid: int
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    load_transcribe_models(2)
+    yield
+
+app = FastAPI(lifespan=lifespan)
 app_capture = AppCapture()
 mic_capture = MicCapture()
 selected_pid: int | None = None
@@ -36,7 +45,15 @@ def stop_recording():
     app_capture.stop_capture()
     mic_capture.stop_capture()
     print("Stop recording")
-    return {"status": "recording stopped"}
+    app_path = app_capture.get_audio_file_path()
+    mic_path = mic_capture.get_audio_file_path()
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        app_future = pool.submit(transcribe_audio, app_path, 0)
+        mic_future = pool.submit(transcribe_audio, mic_path, 1)
+        app_text = app_future.result()
+        mic_text = mic_future.result()
+
+    return {"status": "recording stopped", "app_text": app_text, "mic_text": mic_text}
 
 #has to be guarded and at the end of file
 if __name__ == "__main__":
