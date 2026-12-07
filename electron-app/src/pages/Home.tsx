@@ -30,46 +30,28 @@ function Home() {
         </p>
       </header>
 
-      <section className="recording-panel" aria-label="Recording controls">
-        <div className="recording-selectors">
-          <AudioCaptureSelect
-            recording={recording}
-            recordingTransitioning={recordingTransitioning}
-            selectedPid={selectedPid}
-            setSelectedPid={setSelectedPid}
-            setIsLoading={setIsLoading}
-            isLoading={isLoading}
-          />
-        </div>
-        <div className="recording-status">
-          <div className={`recording-icon${recording && !paused ? " is-recording" : ""}`}>
-            <RecordingIcon
-              width="64"
-              height="64"
-              fill={recording && !paused ? "#c0392b" : "currentColor"}
-              aria-hidden="true"
-            />
-          </div>
-          <p className="recording-prompt">
-            {recording
-              ? paused
-                ? "Recording paused"
-                : "Currently recording"
-              : "Ready when you are"}
-          </p>
-          <RecordingTimer
-            recording={recording}
-            setRecording={setRecording}
-            setRecordingTransitioning={setRecordingTransitioning}
-            paused={paused}
-            setPaused={setPaused}
-            isPidSelected={selectedPid !== null}
-            isLoading={isLoading}
-            elapsedMs={elapsedMs}
-          />
-        </div>
-      </section>
-    </main>
+        <RecordingTimer
+          recording={recording}
+          setRecording={setRecording}
+          isPidSelected={isPidSelected}
+          isLoading={isLoading}
+        />
+      </div>
+      <div className="card">
+        <AudioCaptureSelect
+          setIsPidSelected={setIsPidSelected}
+          setIsLoading={setIsLoading}
+          isLoading={isLoading}
+        />
+      </div>
+      <button onClick={() => navigate("/transcript")}>
+        Open Transcript Page (blank for now)
+      </button>
+      <button onClick={() => navigate("/api-page")}>
+        Open API Dummy Page (blank for now)
+      </button>
+      <GoogleConnect />
+    </>
   );
 }
 export default Home;
