@@ -19,6 +19,7 @@ function Home() {
     isLoading,
     setIsLoading,
     elapsedMs,
+    clearElapsed,
   } = useOutletContext<RecordingContext>();
 
   return (
@@ -64,6 +65,7 @@ function Home() {
             recording={recording}
             setRecording={setRecording}
             setRecordingTransitioning={setRecordingTransitioning}
+            clearElapsed={clearElapsed}
             paused={paused}
             setPaused={setPaused}
             isPidSelected={selectedPid !== null}

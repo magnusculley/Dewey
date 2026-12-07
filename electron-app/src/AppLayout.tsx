@@ -14,6 +14,7 @@ export interface RecordingContext {
   isLoading: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
   elapsedMs: number;
+  clearElapsed: () => void;
 }
 
 function AppLayout() {
@@ -53,6 +54,12 @@ function AppLayout() {
     };
   }, [recording, paused]);
 
+  const clearElapsed = () => {
+    elapsedBeforeStartRef.current = 0;
+    recordingStartedAtRef.current = null;
+    setElapsedMs(0);
+  };
+
   const recordingContext: RecordingContext = {
     recording,
     setRecording,
@@ -65,6 +72,7 @@ function AppLayout() {
     isLoading,
     setIsLoading,
     elapsedMs,
+    clearElapsed,
   };
 
   return (
@@ -101,6 +109,7 @@ function AppLayout() {
             recording={recording}
             setRecording={setRecording}
             setRecordingTransitioning={setRecordingTransitioning}
+            clearElapsed={clearElapsed}
             paused={paused}
             setPaused={setPaused}
             isPidSelected={selectedPid !== null}

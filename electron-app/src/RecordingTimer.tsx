@@ -6,6 +6,7 @@ function RecordingTimer({
   recording,
   setRecording,
   setRecordingTransitioning,
+  clearElapsed,
   paused,
   setPaused,
   isPidSelected,
@@ -16,6 +17,7 @@ function RecordingTimer({
   recording: boolean;
   setRecording: React.Dispatch<React.SetStateAction<boolean>>;
   setRecordingTransitioning: React.Dispatch<React.SetStateAction<boolean>>;
+  clearElapsed: () => void;
   paused: boolean;
   setPaused: React.Dispatch<React.SetStateAction<boolean>>;
   isPidSelected: boolean;
@@ -47,6 +49,7 @@ function RecordingTimer({
         console.error(result.error);
         return;
       }
+      if (!recording) clearElapsed();
       setRecording(!recording);
       setPaused(false);
     } finally {
