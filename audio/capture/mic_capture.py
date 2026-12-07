@@ -22,11 +22,14 @@ class MicCapture:
         os.makedirs(output_dir, exist_ok=True)
         self.wav_path = os.path.join(output_dir, "mic_output.wav")
 
-    def start_capture(self) -> None:
+    def start_capture(self, chunk_index: int = 1) -> None:
         if self.capture_stream is not None:
             return
 
-        wav_file = wave.open(self.wav_path, "wb")
+        chunk_path = self.wav_path if chunk_index == 1 else self.wav_path.replace(
+            ".wav", f"_chunk_{chunk_index}.wav"
+        )
+        wav_file = wave.open(chunk_path, "wb")
         wav_file.setnchannels(self.channel_num)
         wav_file.setsampwidth(2)
         wav_file.setframerate(self.sample_rate)

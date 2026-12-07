@@ -9,12 +9,13 @@ function Home() {
   const {
     recording,
     setRecording,
+    paused,
+    setPaused,
     isPidSelected,
     setIsPidSelected,
     isLoading,
     setIsLoading,
     elapsedMs,
-    resetElapsed,
   } = useOutletContext<RecordingContext>();
 
   return (
@@ -36,24 +37,29 @@ function Home() {
           />
         </div>
         <div className="recording-status">
-          <div className={`recording-icon${recording ? " is-recording" : ""}`}>
+          <div className={`recording-icon${recording && !paused ? " is-recording" : ""}`}>
             <RecordingIcon
               width="64"
               height="64"
-              fill={recording ? "#c0392b" : "currentColor"}
+              fill={recording && !paused ? "#c0392b" : "currentColor"}
               aria-hidden="true"
             />
           </div>
           <p className="recording-prompt">
-            {recording ? "Currently recording" : "Ready when you are"}
+            {recording
+              ? paused
+                ? "Recording paused"
+                : "Currently recording"
+              : "Ready when you are"}
           </p>
           <RecordingTimer
             recording={recording}
             setRecording={setRecording}
+            paused={paused}
+            setPaused={setPaused}
             isPidSelected={isPidSelected}
             isLoading={isLoading}
             elapsedMs={elapsedMs}
-            resetElapsed={resetElapsed}
           />
         </div>
       </section>

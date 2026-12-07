@@ -219,6 +219,11 @@
   box-shadow: 0 0 0 4px #f9e9e7;
 }
 
+.recording-live-dot.is-paused {
+  background: #686868;
+  box-shadow: none;
+}
+
 .stopwatch-container.is-compact {
   flex-direction: row;
   gap: 0.75rem;

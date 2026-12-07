@@ -5,17 +5,19 @@ import RecordingTimer from "./RecordingTimer";
 export interface RecordingContext {
   recording: boolean;
   setRecording: React.Dispatch<React.SetStateAction<boolean>>;
+  paused: boolean;
+  setPaused: React.Dispatch<React.SetStateAction<boolean>>;
   isPidSelected: boolean;
   setIsPidSelected: React.Dispatch<React.SetStateAction<boolean>>;
   isLoading: boolean;
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
   elapsedMs: number;
-  resetElapsed: () => void;
 }
 
 function AppLayout() {
   const location = useLocation();
   const [recording, setRecording] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [isPidSelected, setIsPidSelected] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -23,7 +25,7 @@ function AppLayout() {
   const recordingStartedAtRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!recording) return;
+    if (!recording || paused) return;
 
     recordingStartedAtRef.current = Date.now();
     const updateElapsed = () => {
@@ -46,23 +48,18 @@ function AppLayout() {
       recordingStartedAtRef.current = null;
       setElapsedMs(elapsedBeforeStartRef.current);
     };
-  }, [recording]);
-
-  const resetElapsed = () => {
-    elapsedBeforeStartRef.current = 0;
-    if (recording) recordingStartedAtRef.current = Date.now();
-    setElapsedMs(0);
-  };
+  }, [recording, paused]);
 
   const recordingContext: RecordingContext = {
     recording,
     setRecording,
+    paused,
+    setPaused,
     isPidSelected,
     setIsPidSelected,
     isLoading,
     setIsLoading,
     elapsedMs,
-    resetElapsed,
   };
 
   return (
@@ -89,16 +86,20 @@ function AppLayout() {
       {recording && location.pathname !== "/" && (
         <aside className="recording-popup" aria-label="Recording status">
           <div className="recording-popup-label">
-            <span className="recording-live-dot" aria-hidden="true" />
-            <span>Recording</span>
+            <span
+              className={`recording-live-dot${paused ? " is-paused" : ""}`}
+              aria-hidden="true"
+            />
+            <span>{paused ? "Paused" : "Recording"}</span>
           </div>
           <RecordingTimer
             recording={recording}
             setRecording={setRecording}
+            paused={paused}
+            setPaused={setPaused}
             isPidSelected={isPidSelected}
             isLoading={isLoading}
             elapsedMs={elapsedMs}
-            resetElapsed={resetElapsed}
             compact
           />
         </aside>

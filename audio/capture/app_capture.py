@@ -15,6 +15,7 @@ class AppCapture:
         self.active_pid: int | None = None
         self.wav_file: wave.Wave_write | None = None
         self.wav_path: str = self.__get_output_dir()
+        self.current_wav_path: str | None = None
         self.capture_stream: ProcessAudioCapture | None = None
         self._lifecycle_lock = threading.Lock()
         self._wav_file_lock = threading.Lock()
@@ -25,7 +26,7 @@ class AppCapture:
         self.active_pid = pid
 
 
-    def start_capture(self) -> None:
+    def start_capture(self, chunk_index: int = 1) -> None:
         with self._lifecycle_lock:
             if self.active_pid is None:
                 raise ValueError("Active PID is not set.")
@@ -34,7 +35,11 @@ class AppCapture:
             if self.capture_stream is not None:
                 return
             # open WAV file for writing
-            self.wav_file = wave.open(self.wav_path, "wb")
+            chunk_path = self.wav_path if chunk_index == 1 else self.wav_path.replace(
+                ".wav", f"_chunk_{chunk_index}.wav"
+            )
+            self.wav_file = wave.open(chunk_path, "wb")
+            self.current_wav_path = chunk_path
             self.wav_file.setnchannels(2)        # Stereo
             self.wav_file.setsampwidth(2)        # 16-bit PCM
             self.wav_file.setframerate(48000)    # 48 kHz, native windows audio sample rate
@@ -51,7 +56,7 @@ class AppCapture:
 
             self.capture_stream = ProcessAudioCapture(pid=self.active_pid, on_data=on_audio)
             self.capture_stream.__enter__()
-            print(f"Started capturing audio from PID {self.active_pid}. Saving to {self.wav_path}")
+            print(f"Started capturing audio from PID {self.active_pid}. Saving to {chunk_path}")
 
 
     def __get_output_dir(self) -> str:
@@ -67,6 +72,7 @@ class AppCapture:
     def stop_capture(self) -> None:
         with self._lifecycle_lock:
             stream = self.capture_stream
+            wav_path = self.current_wav_path
             try:
                 if stream is not None:
                     stream.__exit__(None, None, None)
@@ -75,13 +81,14 @@ class AppCapture:
                 with self._wav_file_lock:
                     wav_file = self.wav_file
                     self.wav_file = None
+                    self.current_wav_path = None
                     if wav_file is not None:
                         wav_file.close()
 
 
             if stream is not None:
                 print(f"Stopped capturing audio from PID {self.active_pid}.")
-            if stream is not None or wav_file is not None:
-                print("Saved to app_output.wav")
+            if wav_path is not None:
+                print(f"Saved audio chunk to {wav_path}")
 
 

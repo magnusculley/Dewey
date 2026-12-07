@@ -5,18 +5,20 @@ import throbberUrl from "./assets/throbber.gif";
 function RecordingTimer({
   recording,
   setRecording,
+  paused,
+  setPaused,
   isPidSelected,
   isLoading,
   elapsedMs,
-  resetElapsed,
   compact = false,
 }: {
   recording: boolean;
   setRecording: React.Dispatch<React.SetStateAction<boolean>>;
+  paused: boolean;
+  setPaused: React.Dispatch<React.SetStateAction<boolean>>;
   isPidSelected: boolean;
   isLoading: boolean;
   elapsedMs: number;
-  resetElapsed: () => void;
   compact?: boolean;
 }) {
   const transitionRef = useRef(false);
@@ -36,14 +38,38 @@ function RecordingTimer({
 
 
     try {
-      const result = await window.ipcRenderer.invoke(recording ? "stop-recording" : "start-recording");
+      const command = recording ? "stop-recording" : "start-recording";
+      const result = await window.ipcRenderer.invoke(command);
       if (result.error) {
         console.error(result.error);
         return;
       }
       setRecording(!recording);
+      setPaused(false);
     } finally {
       if (isStarting) setIsThrobbing(false);
+      transitionRef.current = false;
+      setIsTransitioning(false);
+    }
+  };
+
+  const togglePause = async () => {
+    if (transitionRef.current) return;
+    transitionRef.current = true;
+    setIsTransitioning(true);
+    const isResuming = paused;
+    if (isResuming) setIsThrobbing(true);
+
+    try {
+      const command = isResuming ? "start-recording" : "pause-recording";
+      const result = await window.ipcRenderer.invoke(command);
+      if (result.error) {
+        console.error(result.error);
+        return;
+      }
+      setPaused(!paused);
+    } finally {
+      if (isResuming) setIsThrobbing(false);
       transitionRef.current = false;
       setIsTransitioning(false);
     }
@@ -64,16 +90,14 @@ function RecordingTimer({
         >
           {recording ? "Stop" : "Start"}
         </button>
-        {!compact && (
-          <button
-            className="stopwatch-button"
-            type="button"
-            disabled={isTransitioning}
-            onClick={resetElapsed}
-          >
-            Reset
-          </button>
-        )}
+        <button
+          className="stopwatch-button"
+          type="button"
+          disabled={!recording || isTransitioning}
+          onClick={togglePause}
+        >
+          {paused ? "Resume" : "Pause"}
+        </button>
       </div>
     </div>
   );
