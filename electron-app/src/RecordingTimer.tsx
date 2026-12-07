@@ -5,6 +5,7 @@ import throbberUrl from "./assets/throbber.gif";
 function RecordingTimer({
   recording,
   setRecording,
+  setRecordingTransitioning,
   paused,
   setPaused,
   isPidSelected,
@@ -14,6 +15,7 @@ function RecordingTimer({
 }: {
   recording: boolean;
   setRecording: React.Dispatch<React.SetStateAction<boolean>>;
+  setRecordingTransitioning: React.Dispatch<React.SetStateAction<boolean>>;
   paused: boolean;
   setPaused: React.Dispatch<React.SetStateAction<boolean>>;
   isPidSelected: boolean;
@@ -31,6 +33,7 @@ function RecordingTimer({
     if (transitionRef.current) return;
     transitionRef.current = true;
     setIsTransitioning(true);
+    setRecordingTransitioning(true);
 
 
     const isStarting = !recording;
@@ -50,6 +53,7 @@ function RecordingTimer({
       if (isStarting) setIsThrobbing(false);
       transitionRef.current = false;
       setIsTransitioning(false);
+      setRecordingTransitioning(false);
     }
   };
 
@@ -57,6 +61,7 @@ function RecordingTimer({
     if (transitionRef.current) return;
     transitionRef.current = true;
     setIsTransitioning(true);
+    setRecordingTransitioning(true);
     const isResuming = paused;
     if (isResuming) setIsThrobbing(true);
 
@@ -72,6 +77,7 @@ function RecordingTimer({
       if (isResuming) setIsThrobbing(false);
       transitionRef.current = false;
       setIsTransitioning(false);
+      setRecordingTransitioning(false);
     }
   };
 

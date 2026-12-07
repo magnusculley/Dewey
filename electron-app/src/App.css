@@ -138,7 +138,11 @@
   font: inherit;
 }
 
-.select-field select:disabled,
+.select-field select:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
 .api-field select:disabled {
   cursor: wait;
   opacity: 0.7;

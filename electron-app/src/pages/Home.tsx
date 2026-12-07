@@ -9,6 +9,8 @@ function Home() {
   const {
     recording,
     setRecording,
+    recordingTransitioning,
+    setRecordingTransitioning,
     paused,
     setPaused,
     isPidSelected,
@@ -31,6 +33,8 @@ function Home() {
       <section className="recording-panel" aria-label="Recording controls">
         <div className="recording-selectors">
           <AudioCaptureSelect
+            recording={recording}
+            recordingTransitioning={recordingTransitioning}
             setIsPidSelected={setIsPidSelected}
             setIsLoading={setIsLoading}
             isLoading={isLoading}
@@ -55,6 +59,7 @@ function Home() {
           <RecordingTimer
             recording={recording}
             setRecording={setRecording}
+            setRecordingTransitioning={setRecordingTransitioning}
             paused={paused}
             setPaused={setPaused}
             isPidSelected={isPidSelected}

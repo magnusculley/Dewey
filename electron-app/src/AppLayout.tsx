@@ -5,6 +5,8 @@ import RecordingTimer from "./RecordingTimer";
 export interface RecordingContext {
   recording: boolean;
   setRecording: React.Dispatch<React.SetStateAction<boolean>>;
+  recordingTransitioning: boolean;
+  setRecordingTransitioning: React.Dispatch<React.SetStateAction<boolean>>;
   paused: boolean;
   setPaused: React.Dispatch<React.SetStateAction<boolean>>;
   isPidSelected: boolean;
@@ -17,6 +19,7 @@ export interface RecordingContext {
 function AppLayout() {
   const location = useLocation();
   const [recording, setRecording] = useState(false);
+  const [recordingTransitioning, setRecordingTransitioning] = useState(false);
   const [paused, setPaused] = useState(false);
   const [isPidSelected, setIsPidSelected] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -53,6 +56,8 @@ function AppLayout() {
   const recordingContext: RecordingContext = {
     recording,
     setRecording,
+    recordingTransitioning,
+    setRecordingTransitioning,
     paused,
     setPaused,
     isPidSelected,
@@ -95,6 +100,7 @@ function AppLayout() {
           <RecordingTimer
             recording={recording}
             setRecording={setRecording}
+            setRecordingTransitioning={setRecordingTransitioning}
             paused={paused}
             setPaused={setPaused}
             isPidSelected={isPidSelected}
