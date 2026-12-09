@@ -32,15 +32,21 @@ function TranscriptPage() {
       </header>
 
       <section className="transcript-controls" aria-label="Transcript file">
-        <label className="transcript-file-label" htmlFor="transcript-file">
-          <span>Choose a transcript file</span>
+        <div className="transcript-file-control">
           <input
+            className="transcript-file-input"
             id="transcript-file"
             type="file"
             accept=".txt,text/plain"
             onChange={(event) => void loadTranscript(event.target.files?.[0])}
           />
-        </label>
+          <label
+            className="button button-secondary transcript-file-button"
+            htmlFor="transcript-file"
+          >
+            Choose a transcript file
+          </label>
+        </div>
       </section>
 
       {error && <p className="transcript-error" role="alert">{error}</p>}
