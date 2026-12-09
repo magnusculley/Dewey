@@ -164,7 +164,10 @@ function TranscriptPage() {
                 <p className="transcript-line transcript-response">
                   {response}
                 </p>
-                <SuggestToDoc text="This is a test of SendSuggestion button"></SuggestToDoc>
+                <SuggestToDoc
+                  text={response}
+                  disabled={isGenerating}
+                ></SuggestToDoc>
               </>
             ) : activeTab === "transcript" ? (
               <p className="transcript-empty">
