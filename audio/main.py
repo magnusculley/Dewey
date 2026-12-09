@@ -27,7 +27,7 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(lifespan=lifespan)
-CHUNK_SECONDS = 30  # length of each audio piece sent for transcription
+CHUNK_SECONDS = 80000  # length of each audio piece sent for transcription
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
 
 class VerifyApiKeyRequest(BaseModel):
