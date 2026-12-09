@@ -17,6 +17,19 @@ export interface RecordingContext {
   clearElapsed: () => void;
 }
 
+export interface ApiSettingsContext {
+  apiProvider: string;
+  setApiProvider: React.Dispatch<React.SetStateAction<string>>;
+  apiKey: string;
+  setApiKey: React.Dispatch<React.SetStateAction<string>>;
+  apiVerified: boolean;
+  setApiVerified: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedModel: string;
+  setSelectedModel: React.Dispatch<React.SetStateAction<string>>;
+  models: string[];
+  setModels: React.Dispatch<React.SetStateAction<string[]>>;
+}
+
 function AppLayout() {
   const location = useLocation();
   const [recording, setRecording] = useState(false);
@@ -25,6 +38,11 @@ function AppLayout() {
   const [selectedPid, setSelectedPid] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
+  const [apiProvider, setApiProvider] = useState("OpenAI");
+  const [apiKey, setApiKey] = useState("");
+  const [apiVerified, setApiVerified] = useState(false);
+  const [selectedModel, setSelectedModel] = useState("");
+  const [models, setModels] = useState<string[]>([]);
   const elapsedBeforeStartRef = useRef(0);
   const recordingStartedAtRef = useRef<number | null>(null);
 
@@ -75,6 +93,19 @@ function AppLayout() {
     clearElapsed,
   };
 
+  const apiSettingsContext: ApiSettingsContext = {
+    apiProvider,
+    setApiProvider,
+    apiKey,
+    setApiKey,
+    apiVerified,
+    setApiVerified,
+    selectedModel,
+    setSelectedModel,
+    models,
+    setModels,
+  };
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -94,7 +125,7 @@ function AppLayout() {
         </nav>
       </aside>
       <div className="workspace">
-        <Outlet context={recordingContext} />
+        <Outlet context={{ ...recordingContext, ...apiSettingsContext }} />
       </div>
       {recording && location.pathname !== "/" && (
         <aside className="recording-popup" aria-label="Recording status">

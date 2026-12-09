@@ -85,7 +85,6 @@ function AudioCaptureSelect({
           </option>
         ))}
       </select>
-      {isLoading && <span className="field-hint" role="status">Loading audio sources...</span>}
     </label>
   );
 }

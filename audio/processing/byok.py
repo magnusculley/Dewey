@@ -55,3 +55,17 @@ class LLM:
         if self.client is None:
             raise RuntimeError("API key has not been configured.")
         self.model = model_name
+    def generate_response(self, transcript: str) -> str:
+        if self.client is None:
+            raise RuntimeError("API key has not been configured.")
+        if self.model is None:
+            raise RuntimeError("A model has not been selected.")
+
+        response = self.client.completion(
+            model=self.model,
+            messages=[{"role": "user", "content": transcript}],
+        )
+        content = response.choices[0].message.content
+        if content is None:
+            raise RuntimeError("The model returned no text response.")
+        return content
