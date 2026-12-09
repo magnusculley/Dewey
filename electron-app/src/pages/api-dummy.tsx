@@ -47,7 +47,11 @@ function ApiDummyPage() {
       setModels(modelNames);
     } catch (verifyError) {
       console.error("Failed to load models:", verifyError);
-      setError("Could not load models.");
+      setError(
+        verifyError instanceof Error
+          ? verifyError.message
+          : "Could not load models.",
+      );
     } finally {
       setIsVerifying(false);
     }
@@ -133,8 +137,18 @@ function ApiDummyPage() {
             value={selectedModel}
             onChange={async (event) => {
               const model = event.target.value;
-              setSelectedModel(model);
-              await window.ipcRenderer.invoke("set-model", model);
+              setError("");
+              try {
+                await window.ipcRenderer.invoke("set-model", model);
+                setSelectedModel(model);
+              } catch (modelError) {
+                console.error("Failed to set model:", modelError);
+                setError(
+                  modelError instanceof Error
+                    ? modelError.message
+                    : "Could not set the selected model.",
+                );
+              }
             }}
             disabled={!verified}
           >

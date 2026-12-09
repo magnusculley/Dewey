@@ -138,7 +138,11 @@
   font: inherit;
 }
 
-.select-field select:disabled,
+.select-field select:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
 .api-field select:disabled {
   cursor: wait;
   opacity: 0.7;
@@ -211,6 +215,11 @@
   border-radius: 50%;
   background: #c0392b;
   box-shadow: 0 0 0 4px #f9e9e7;
+}
+
+.recording-live-dot.is-paused {
+  background: #686868;
+  box-shadow: none;
 }
 
 .stopwatch-container.is-compact {
