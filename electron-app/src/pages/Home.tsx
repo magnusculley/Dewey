@@ -5,6 +5,7 @@ import RecordingIcon from "../assets/recording.svg?react";
 import RecordingTimer from "../RecordingTimer";
 import AudioCaptureSelect from "../AudioCaptureSelect";
 import GoogleConnect from "../GoogleConnect";
+import SuggestToDoc from "../SendSuggestion";
 
 function Home() {
   const navigate = useNavigate();
@@ -48,6 +49,7 @@ function Home() {
         Open API Dummy Page (blank for now)
       </button>
       <GoogleConnect />
+      <SuggestToDoc text="This is a test of SendSuggestion button"></SuggestToDoc>
     </>
   );
 }

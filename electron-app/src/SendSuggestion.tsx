@@ -36,8 +36,8 @@ export default function SuggestToDoc({
         {status === "sending"
           ? "Adding suggestion…"
           : status === "done"
-            ? "Suggestion added!"
-            : "Suggest in Google Doc"}
+            ? "Suggestion added! Add again"
+            : "Add summary to Google Doc"}
       </button>
       {error && <p>{error}</p>}
     </div>
