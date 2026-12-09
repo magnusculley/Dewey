@@ -1,12 +1,3 @@
-"""
-User selects provider->
-User inputs API key->
-BYOK verifies key and returns models->
-User selects model from dropdown->
-BYOK saves configuration for prompter.py to use
-Since the front end is not implemented yet, this is all just psuedo code
-"""
-
 from typing import Any
 
 
