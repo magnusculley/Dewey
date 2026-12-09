@@ -382,6 +382,20 @@
   font-weight: 600;
 }
 
+.transcript-tab:focus {
+  outline: none;
+}
+
+.transcript-tab:focus-visible {
+  outline: 2px solid #686868;
+  outline-offset: 2px;
+}
+
+.transcript-tab.is-active {
+  border-bottom-color: #2e2e2e;
+  color: #202020;
+}
+
 .transcript-filename,
 .transcript-empty {
   color: #686868;

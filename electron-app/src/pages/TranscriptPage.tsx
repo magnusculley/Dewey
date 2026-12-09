@@ -15,7 +15,6 @@ function TranscriptPage() {
     const requestId = ++requestIdRef.current;
     setError("");
     setResponse("");
-    setActiveTab("notes");
     setIsGenerating(false);
 
     let contents: string;
