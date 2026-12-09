@@ -1,8 +1,17 @@
+import "dotenv/config";
 import { app, BrowserWindow, ipcMain } from "electron";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { spawn, ChildProcess } from "node:child_process";
 import path from "node:path";
+import {
+  signInWithGoogle,
+  getSavedClient,
+  saveSelectedFileId,
+  getSelectedFileId,
+  signOutGoogle,
+} from "./google/oauth";
+import { appendSuggestion, suggestFromFile } from "./google/googleDocs";
 
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -22,16 +31,28 @@ let pythonProcess: ChildProcess | null = null;
 
 function startFastAPIServer() {
   const scriptPath = path.join(process.env.APP_ROOT, "..", "audio", "main.py");
-  
-  pythonProcess = spawn("python", [scriptPath], { stdio: "inherit" });
+  const audioDir = path.join(process.env.APP_ROOT, "..", "audio");
+  const pythonCommand = process.platform === "win32" ? "python" : "python3";
+
+  pythonProcess = spawn(pythonCommand, [scriptPath], {
+    stdio: "inherit",
+    cwd: audioDir,
+  });
 }
 
 function createWindow() {
   win = new BrowserWindow({
     icon: path.join(process.env.VITE_PUBLIC, "electron-vite.svg"),
+    show: false,
+    minWidth: 600,
+    minHeight: 400,
     webPreferences: {
       preload: path.join(__dirname, "preload.mjs"),
     },
+  });
+
+  win.once("ready-to-show", () => {
+    win?.show();
   });
 
   win.webContents.on("did-finish-load", () => {
@@ -54,6 +75,10 @@ app.whenReady().then(() => {
 // 2. Terminate the Python server when Electron quits to avoid orphaned processes
 app.on("will-quit", () => {
   if (pythonProcess) {
+    // change this later so sign-in persists
+    signOutGoogle();
+    console.log("Signed out");
+
     pythonProcess.kill();
     pythonProcess = null;
   }
@@ -120,7 +145,71 @@ ipcMain.handle("pause-recording", () => sendRecordingCommand("pause"));
 ipcMain.handle("stop-recording", () => sendRecordingCommand("stop"));
 ipcMain.handle("save-recording", () => sendRecordingCommand("save"));
 
-ipcMain.handle("set-active-pid", async (event, pid: number) => {
+ipcMain.handle(
+  "verify-api-key",
+  async (_event, provider: string, apiKey: string) => {
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:8000/processing/verify-api-key",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider, api_key: apiKey }),
+        },
+      );
+      if (!response.ok) {
+        throw new Error(
+          `API key verification failed (${response.status}): ${await response.text()}`,
+        );
+      }
+      return await response.json();
+    } catch (error) {
+      console.error("Error verifying API key:", error);
+      throw error;
+    }
+  },
+);
+
+ipcMain.handle("get-models", async () => {
+  try {
+    const response = await fetch(
+      "http://127.0.0.1:8000/processing/get-models",
+      {
+        method: "GET",
+      },
+    );
+    if (!response.ok) {
+      throw new Error(
+        `Fetching models failed (${response.status}): ${await response.text()}`,
+      );
+    }
+    return await response.json();
+  } catch (error) {
+    console.error("Error fetching models:", error);
+    throw error;
+  }
+});
+
+ipcMain.handle("set-model", async (_event, model: string) => {
+  try {
+    const response = await fetch("http://127.0.0.1:8000/processing/set-model", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model }),
+    });
+    if (!response.ok) {
+      throw new Error(
+        `Setting model failed (${response.status}): ${await response.text()}`,
+      );
+    }
+    return await response.json();
+  } catch (error) {
+    console.error("Error setting model:", error);
+    throw error;
+  }
+});
+
+ipcMain.handle("set-active-pid", async (_event, pid: number) => {
   try {
     // Post PID to FastAPI backend to start audio capture
     const response = await fetch("http://127.0.0.1:8000/set-selected-pid", {
@@ -130,10 +219,27 @@ ipcMain.handle("set-active-pid", async (event, pid: number) => {
       },
       body: JSON.stringify({ pid }),
     });
-    
+
     return await response.json();
   } catch (error) {
     console.error("Error setting active PID:", error);
     throw error;
   }
+});
+
+ipcMain.handle("google-status", () => getSavedClient() !== null);
+ipcMain.handle("google-connect", async () => {
+  const { fileId } = await signInWithGoogle();
+  if (fileId) saveSelectedFileId(fileId);
+  return { fileId };
+});
+ipcMain.handle("google-suggest-text", async (_e, text: string) => {
+  const id = getSelectedFileId();
+  if (!id) throw new Error("No document selected yet");
+  await appendSuggestion(id, text);
+});
+
+// Use the text read from the AI output file as the suggestion
+ipcMain.handle("google-suggest-file", async (_e, filePath: string) => {
+  await suggestFromFile(filePath);
 });

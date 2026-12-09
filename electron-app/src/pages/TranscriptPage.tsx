@@ -1,51 +1,72 @@
-import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 function TranscriptPage() {
-  const navigate = useNavigate();
-  const [transcript, setTranscript] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [transcriptLines, setTranscriptLines] = useState<string[]>([]);
+  const [fileName, setFileName] = useState("");
   const [error, setError] = useState("");
 
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+  const loadTranscript = async (file: File | undefined) => {
     if (!file) return;
 
-    setLoading(true);
     setError("");
-    setTranscript("");
-
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const res = await fetch("http://localhost:8000/transcribe", {
-        method: "POST",
-        body: formData,
-      });
-      if (!res.ok) throw new Error(`Server error: ${res.status}`);
-
-      const data: { text: string } = await res.json();
-      setTranscript(data.text);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Transcription failed");
-    } finally {
-      setLoading(false);
+      const contents = await file.text();
+      setTranscriptLines(contents.split(/\r?\n/).filter((line) => line.trim().length > 0));
+      setFileName(file.name);
+    } catch (readError) {
+      console.error("Failed to read transcript file:", readError);
+      setError("The selected file could not be read. Please try another text file.");
+      setTranscriptLines([]);
+      setFileName("");
     }
-  }
+  };
 
   return (
-    <div>
-      <button> </button>
-      <button onClick={() => navigate(-1)}>Back</button>
-      <h1>Transcript</h1>
+    <main className="transcript-page">
+      <header className="page-header">
+        <p className="eyebrow">DEWEY / TRANSCRIPT</p>
+        <h1>Transcripts &amp; Notes</h1>
+        <p className="page-description">
+          Open a transcript text file to review its contents.
+        </p>
+      </header>
 
-      <input type="file" accept="audio/*" onChange={handleFileChange} disabled={loading} />
+      <section className="transcript-controls" aria-label="Transcript file">
+        <div className="transcript-file-control">
+          <input
+            className="transcript-file-input"
+            id="transcript-file"
+            type="file"
+            accept=".txt,text/plain"
+            onChange={(event) => void loadTranscript(event.target.files?.[0])}
+          />
+          <label
+            className="button button-secondary transcript-file-button"
+            htmlFor="transcript-file"
+          >
+            Choose a transcript file
+          </label>
+        </div>
+      </section>
 
-      {loading && <p>Transcribing...</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      <p>{transcript}</p>
-    </div>
+      {error && <p className="transcript-error" role="alert">{error}</p>}
+
+      <article className="transcript-content">
+        <div className="transcript-content-header">
+          <h2>Transcript</h2>
+          {fileName && <p className="transcript-filename">{fileName}</p>}
+        </div>
+        {transcriptLines.length > 0 ? (
+          <div className="transcript-lines">
+            {transcriptLines.map((line, index) => (
+              <p className="transcript-line" key={`${index}-${line}`}>{line}</p>
+            ))}
+          </div>
+        ) : (
+          <p className="transcript-empty">Choose a text file to display its transcript, one line at a time.</p>
+        )}
+      </article>
+    </main>
   );
 }
 
