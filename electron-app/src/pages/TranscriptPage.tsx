@@ -10,7 +10,14 @@ function TranscriptPage() {
 
     setError("");
     try {
-      const contents = await file.text();
+      const response = await fetch("http://localhost:8000/api/transcribe", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ audio_file_path: file.name }),
+      });
+      const contents = await response.text();
       setTranscriptLines(contents.split(/\r?\n/).filter((line) => line.trim().length > 0));
       setFileName(file.name);
     } catch (readError) {
@@ -37,7 +44,7 @@ function TranscriptPage() {
             className="transcript-file-input"
             id="transcript-file"
             type="file"
-            accept=".txt,text/plain"
+            accept=".wav,.txt,text/plain"
             onChange={(event) => void loadTranscript(event.target.files?.[0])}
           />
           <label

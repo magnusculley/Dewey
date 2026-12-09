@@ -3,8 +3,9 @@ import time
 
 import uvicorn
 import threading
+import tempfile, shutil
 from capture import pids_capture
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel
 from contextlib import asynccontextmanager
 from concurrent.futures import ThreadPoolExecutor
@@ -14,7 +15,7 @@ from capture.mic_capture import MicCapture
     
 from capture.app_capture import AppCapture
 from capture.mic_capture import MicCapture
-from processing.processing import load_transcribe_model, transcribe_audio
+from processing.processing import load_transcribe_models, transcribe_audio
 from processing import chunk_queue
 from processing.byok import LLM
 
@@ -83,6 +84,16 @@ def pause_recording():
     print("Pause recording")
     return {"status": "recording paused"}
 
+@app.post("/transcribe")
+def transcribe(audio: UploadFile = File(...)):
+    suffix = os.path.splitext(audio.filename or "")[1]
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+        shutil.copyfileobj(audio.file, tmp)
+        tmp_path = tmp.name
+    try:
+        return {"text": transcribe_audio(tmp_path)}
+    finally:
+        os.remove(tmp_path)
 
 @app.post("/recording/stop")
 def stop_recording():
@@ -100,7 +111,7 @@ def stop_recording():
         app_text = app_future.result()
         mic_text = mic_future.result()
 
-    return {"status": "recording stopped", "app_text": app_text, "mic_text": mic_text}
+    return {"status": "recording stopped"}
 
 @app.post("/processing/verify-api-key")
 def verify_api_key(request: VerifyApiKeyRequest):
