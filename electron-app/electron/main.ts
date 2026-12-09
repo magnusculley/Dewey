@@ -8,7 +8,9 @@ import {
   signInWithGoogle,
   getSavedClient,
   saveSelectedFileId,
+  getSelectedFileId,
 } from "./google/oauth";
+import { appendSuggestion, suggestFromFile } from "./google/googleDocs";
 
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -131,39 +133,48 @@ ipcMain.handle("pause-recording", () => sendRecordingCommand("pause"));
 ipcMain.handle("stop-recording", () => sendRecordingCommand("stop"));
 ipcMain.handle("save-recording", () => sendRecordingCommand("save"));
 
-ipcMain.handle("verify-api-key", async (_event, provider: string, apiKey: string) => {
-  try {
-    const response = await fetch("http://127.0.0.1:8000/processing/verify-api-key", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ provider, api_key: apiKey }),
-    });
-    if (!response.ok) {
-      throw new Error(`API key verification failed (${response.status}): ${await response.text()}`);
+ipcMain.handle(
+  "verify-api-key",
+  async (_event, provider: string, apiKey: string) => {
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:8000/processing/verify-api-key",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider, api_key: apiKey }),
+        },
+      );
+      if (!response.ok) {
+        throw new Error(
+          `API key verification failed (${response.status}): ${await response.text()}`,
+        );
+      }
+      return await response.json();
+    } catch (error) {
+      console.error("Error verifying API key:", error);
+      throw error;
     }
+  },
+);
+
+ipcMain.handle("get-models", async () => {
+  try {
+    const response = await fetch(
+      "http://127.0.0.1:8000/processing/get-models",
+      {
+        method: "GET",
+      },
+    );
     return await response.json();
   } catch (error) {
-    console.error("Error verifying API key:", error);
+    console.error("Error fetching models:", error);
     throw error;
   }
 });
 
-
-
-ipcMain.handle("get-models", async () => {
-    try {
-      const response = await fetch("http://127.0.0.1:8000/processing/get-models", {
-        method: "GET",
-      });
-      return await response.json();
-    } catch (error) {
-      console.error("Error fetching models:", error);
-      throw error;
-    }
-  });
-
 ipcMain.handle("set-model", async (_event, model: string) => {
-  try{
+  try {
     const response = await fetch("http://127.0.0.1:8000/processing/set-model", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -199,4 +210,14 @@ ipcMain.handle("google-connect", async () => {
   const { fileId } = await signInWithGoogle();
   if (fileId) saveSelectedFileId(fileId);
   return { fileId };
+});
+ipcMain.handle("google-suggest-text", async (_e, text: string) => {
+  const id = getSelectedFileId();
+  if (!id) throw new Error("No document selected yet");
+  await appendSuggestion(id, text);
+});
+
+// Use the text read from the AI output file as the suggestion
+ipcMain.handle("google-suggest-file", async (_e, filePath: string) => {
+  await suggestFromFile(filePath);
 });
