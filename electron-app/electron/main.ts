@@ -1,9 +1,14 @@
+import "dotenv/config";
 import { app, BrowserWindow, ipcMain } from "electron";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { spawn, ChildProcess } from "node:child_process";
 import path from "node:path";
-import { signInWithGoogle, getSavedClient } from "./google/oauth";
+import {
+  signInWithGoogle,
+  getSavedClient,
+  saveSelectedFileId,
+} from "./google/oauth";
 
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -157,6 +162,9 @@ ipcMain.handle("get-models", async () => {
       const response = await fetch("http://127.0.0.1:8000/processing/get-models", {
         method: "GET",
       });
+      if (!response.ok) {
+        throw new Error(`Fetching models failed (${response.status}): ${await response.text()}`);
+      }
       return await response.json();
     } catch (error) {
       console.error("Error fetching models:", error);
@@ -171,6 +179,9 @@ ipcMain.handle("set-model", async (_event, model: string) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ model }),
     });
+    if (!response.ok) {
+      throw new Error(`Setting model failed (${response.status}): ${await response.text()}`);
+    }
     return await response.json();
   } catch (error) {
     console.error("Error setting model:", error);
@@ -197,4 +208,8 @@ ipcMain.handle("set-active-pid", async (_event, pid: number) => {
 });
 
 ipcMain.handle("google-status", () => getSavedClient() !== null);
-ipcMain.handle("google-connect", async () => await signInWithGoogle());
+ipcMain.handle("google-connect", async () => {
+  const { fileId } = await signInWithGoogle();
+  if (fileId) saveSelectedFileId(fileId);
+  return { fileId };
+});

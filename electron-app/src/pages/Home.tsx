@@ -3,18 +3,23 @@ import { useOutletContext } from "react-router-dom";
 import RecordingIcon from "../assets/recording.svg?react";
 import RecordingTimer from "../RecordingTimer";
 import AudioCaptureSelect from "../AudioCaptureSelect";
+import GoogleConnect from "../GoogleConnect";
 import type { RecordingContext } from "../AppLayout";
 
 function Home() {
   const {
     recording,
     setRecording,
-    isPidSelected,
-    setIsPidSelected,
+    recordingTransitioning,
+    setRecordingTransitioning,
+    paused,
+    setPaused,
+    selectedPid,
+    setSelectedPid,
     isLoading,
     setIsLoading,
     elapsedMs,
-    resetElapsed,
+    clearElapsed,
   } = useOutletContext<RecordingContext>();
 
   return (
@@ -30,34 +35,48 @@ function Home() {
       <section className="recording-panel" aria-label="Recording controls">
         <div className="recording-selectors">
           <AudioCaptureSelect
-            setIsPidSelected={setIsPidSelected}
+            recording={recording}
+            recordingTransitioning={recordingTransitioning}
+            selectedPid={selectedPid}
+            setSelectedPid={setSelectedPid}
             setIsLoading={setIsLoading}
             isLoading={isLoading}
           />
         </div>
         <div className="recording-status">
-          <div className={`recording-icon${recording ? " is-recording" : ""}`}>
+          <div
+            className={`recording-icon${recording && !paused ? " is-recording" : ""}`}
+          >
             <RecordingIcon
               width="64"
               height="64"
-              fill={recording ? "#c0392b" : "currentColor"}
+              fill={recording && !paused ? "#c0392b" : "currentColor"}
               aria-hidden="true"
             />
           </div>
           <p className="recording-prompt">
-            {recording ? "Currently recording" : "Ready when you are"}
+            {recording
+              ? paused
+                ? "Recording paused"
+                : "Currently recording"
+              : "Ready when you are"}
           </p>
           <RecordingTimer
             recording={recording}
             setRecording={setRecording}
-            isPidSelected={isPidSelected}
+            setRecordingTransitioning={setRecordingTransitioning}
+            clearElapsed={clearElapsed}
+            paused={paused}
+            setPaused={setPaused}
+            isPidSelected={selectedPid !== null}
             isLoading={isLoading}
             elapsedMs={elapsedMs}
-            resetElapsed={resetElapsed}
           />
         </div>
       </section>
+      <GoogleConnect />
     </main>
   );
 }
+
 export default Home;
