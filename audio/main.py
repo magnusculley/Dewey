@@ -103,7 +103,8 @@ def stop_recording():
         mic_capture.stop_capture()
         recording_chunk_index = 0
     print("Stop recording")
-    """app_path = app_capture.get_audio_file_path()
+    """
+    app_path = app_capture.get_audio_file_path()
     mic_path = mic_capture.get_audio_file_path()
     with ThreadPoolExecutor(max_workers=2) as pool:
         app_future = pool.submit(transcribe_audio, app_path, 0)
