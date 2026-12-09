@@ -1,23 +1,61 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 function TranscriptPage() {
   const [transcriptLines, setTranscriptLines] = useState<string[]>([]);
   const [fileName, setFileName] = useState("");
   const [error, setError] = useState("");
+  const [response, setResponse] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [activeTab, setActiveTab] = useState<"transcript" | "notes">("transcript");
+  const requestIdRef = useRef(0);
 
   const loadTranscript = async (file: File | undefined) => {
     if (!file) return;
 
+    const requestId = ++requestIdRef.current;
     setError("");
+    setResponse("");
+    setIsGenerating(false);
+
+    let contents: string;
     try {
-      const contents = await file.text();
-      setTranscriptLines(contents.split(/\r?\n/).filter((line) => line.trim().length > 0));
-      setFileName(file.name);
+      contents = await file.text();
     } catch (readError) {
+      if (requestId !== requestIdRef.current) return;
       console.error("Failed to read transcript file:", readError);
       setError("The selected file could not be read. Please try another text file.");
       setTranscriptLines([]);
       setFileName("");
+      return;
+    }
+
+    if (requestId !== requestIdRef.current) return;
+    setFileName(file.name);
+    if (!contents.trim()) {
+      setTranscriptLines([]);
+      setError("The selected transcript is empty.");
+      return;
+    }
+
+    setTranscriptLines(contents.split(/\r?\n/).filter((line) => line.trim().length > 0));
+    setIsGenerating(true);
+    try {
+      const result = await window.ipcRenderer.invoke("generate-response", contents);
+      if (requestId !== requestIdRef.current) return;
+      if (typeof result.response !== "string") {
+        throw new Error("The response service returned an invalid response.");
+      }
+      setResponse(result.response);
+    } catch (generationError) {
+      if (requestId !== requestIdRef.current) return;
+      console.error("Failed to generate transcript notes:", generationError);
+      setError(
+        generationError instanceof Error
+          ? generationError.message
+          : "The transcript could not be processed. Please try again.",
+      );
+    } finally {
+      if (requestId === requestIdRef.current) setIsGenerating(false);
     }
   };
 
@@ -27,7 +65,7 @@ function TranscriptPage() {
         <p className="eyebrow">DEWEY / TRANSCRIPT</p>
         <h1>Transcripts &amp; Notes</h1>
         <p className="page-description">
-          Open a transcript text file to review its contents.
+          Upload a transcript to generate notes and review the original text.
         </p>
       </header>
 
@@ -52,19 +90,58 @@ function TranscriptPage() {
       {error && <p className="transcript-error" role="alert">{error}</p>}
 
       <article className="transcript-content">
-        <div className="transcript-content-header">
-          <h2>Transcript</h2>
-          {fileName && <p className="transcript-filename">{fileName}</p>}
+        <div className="transcript-tabs" role="tablist" aria-label="Transcript and notes">
+          <button
+            className={`transcript-tab${activeTab === "transcript" ? " is-active" : ""}`}
+            id="transcript-tab"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "transcript"}
+            aria-controls="transcript-panel"
+            onClick={() => setActiveTab("transcript")}
+          >
+            Transcript
+          </button>
+          <button
+            className={`transcript-tab${activeTab === "notes" ? " is-active" : ""}`}
+            id="notes-tab"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "notes"}
+            aria-controls="notes-panel"
+            onClick={() => setActiveTab("notes")}
+          >
+            Notes
+          </button>
         </div>
-        {transcriptLines.length > 0 ? (
-          <div className="transcript-lines">
-            {transcriptLines.map((line, index) => (
-              <p className="transcript-line" key={`${index}-${line}`}>{line}</p>
-            ))}
+        <div
+          id={activeTab === "transcript" ? "transcript-panel" : "notes-panel"}
+          className="transcript-panel"
+          role="tabpanel"
+          aria-labelledby={activeTab === "transcript" ? "transcript-tab" : "notes-tab"}
+        >
+          <div className="transcript-content-header">
+            <h2>{activeTab === "transcript" ? "Transcript" : "Generated notes"}</h2>
+            {fileName && <p className="transcript-filename">{fileName}</p>}
           </div>
-        ) : (
-          <p className="transcript-empty">Choose a text file to display its transcript, one line at a time.</p>
-        )}
+          <div className="transcript-panel-content">
+            {activeTab === "transcript" && transcriptLines.length > 0 ? (
+              <div className="transcript-lines">
+                {transcriptLines.map((line, index) => (
+                  <p className="transcript-line" key={`${index}-${line}`}>{line}</p>
+                ))}
+              </div>
+            ) : activeTab === "notes" && isGenerating ? (
+              <p className="transcript-empty" role="status">Generating notes...</p>
+            ) : activeTab === "notes" && response ? (
+              <p className="transcript-line transcript-response">{response}</p>
+            ) : activeTab === "transcript" ? (
+              <p className="transcript-empty">Choose a text file to display its transcript, one line at a time.</p>
+            ) : (
+              <p className="transcript-empty">Upload a transcript to generate notes.</p>
+            )}
+          </div>
+        </div>
       </article>
     </main>
   );

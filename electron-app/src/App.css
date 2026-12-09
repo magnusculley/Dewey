@@ -344,6 +344,21 @@
 }
 
 .transcript-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.transcript-panel {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.transcript-panel-content {
   min-height: 0;
   flex: 1;
   overflow-y: auto;
@@ -351,6 +366,7 @@
 
 .transcript-content-header {
   display: flex;
+  flex: 0 0 auto;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
@@ -362,6 +378,39 @@
 .transcript-content-header h2 {
   margin: 0;
   font-size: 1.6rem;
+}
+
+.transcript-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid #d5d5d5;
+}
+
+.transcript-tab {
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #686868;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.transcript-tab:focus {
+  outline: none;
+}
+
+.transcript-tab:focus-visible {
+  outline: 2px solid #686868;
+  outline-offset: 2px;
+}
+
+.transcript-tab.is-active {
+  border-bottom-color: #2e2e2e;
+  color: #202020;
 }
 
 .transcript-filename,
@@ -389,6 +438,10 @@
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.transcript-response {
+  margin-top: 1.5rem;
 }
 
 .transcript-error,

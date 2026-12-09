@@ -24,6 +24,9 @@ class VerifyApiKeyRequest(BaseModel):
 class SetModelRequest(BaseModel):
     model: str
 
+class GenerateResponseRequest(BaseModel):
+    transcript: str
+
 app = FastAPI()
 app_capture = AppCapture()
 mic_capture = MicCapture()
@@ -100,6 +103,14 @@ def set_model(request: SetModelRequest):
     try:
         LLM_instance.set_model(request.model)
         return {"status": "model set", "model": request.model}
+    except RuntimeError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+
+@app.post("/processing/generate-response")
+def generate_response(request: GenerateResponseRequest):
+    try:
+        response = LLM_instance.generate_response(request.transcript)
+        return {"response": response}
     except RuntimeError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 

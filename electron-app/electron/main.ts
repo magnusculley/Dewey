@@ -209,6 +209,23 @@ ipcMain.handle("set-model", async (_event, model: string) => {
   }
 });
 
+ipcMain.handle("generate-response", async (_event, transcript: string) => {
+  try {
+    const response = await fetch("http://127.0.0.1:8000/processing/generate-response", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ transcript }),
+    });
+    if (!response.ok) {
+      throw new Error(`Generating response failed (${response.status}): ${await response.text()}`);
+    }
+    return await response.json();
+  } catch (error) {
+    console.error("Error generating response:", error);
+    throw error;
+  }
+});
+
 ipcMain.handle("set-active-pid", async (_event, pid: number) => {
   try {
     // Post PID to FastAPI backend to start audio capture

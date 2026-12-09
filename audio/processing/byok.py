@@ -1,12 +1,3 @@
-"""
-User selects provider->
-User inputs API key->
-BYOK verifies key and returns models->
-User selects model from dropdown->
-BYOK saves configuration for prompter.py to use
-Since the front end is not implemented yet, this is all just psuedo code
-"""
-
 from typing import Any
 
 
@@ -30,12 +21,14 @@ class LLM:
     def set_and_verify_api_key(self, api_key: str, provider: str):
         from any_llm import AnyLLM
 
+        self.model = None
+        self.models = None
         self.client = AnyLLM.create(provider=provider.lower(), api_key=api_key)
         self.provider = provider
         self.api_key = api_key
         # verify key by trying to list models
         try:
-            self.models = self.client.list_models()
+            self.models = [model.id for model in self.client.list_models() if model.id]
             return True
         except Exception as e:
             print(f"Error verifying API key: {e}")
@@ -45,15 +38,17 @@ class LLM:
         if self.client is None:
             raise RuntimeError("API key has not been configured.")
         try:
-            models = self.client.list_models()
-            print(models[0].id)
+            models = [model for model in self.client.list_models() if model.id]
+            self.models = [model.id for model in models]
         except Exception as e:
-            raise RuntimeError(f"Error listing models: {e}")        
+            raise RuntimeError(f"Error listing models: {e}") from e
         return models
 
     def set_model(self, model_name: str):
         if self.client is None:
             raise RuntimeError("API key has not been configured.")
+        if not model_name or self.models is None or model_name not in self.models:
+            raise RuntimeError(f"Model '{model_name}' is not available for the configured API key.")
         self.model = model_name
     def generate_response(self, transcript: str) -> str:
         if self.client is None:
@@ -63,7 +58,7 @@ class LLM:
 
         response = self.client.completion(
             model=self.model,
-            messages=[{"role": "user", "content": transcript}],
+            messages=[{"role": "user", "content": "This is a transcript, provide a summary: "+transcript}],
         )
         content = response.choices[0].message.content
         if content is None:
