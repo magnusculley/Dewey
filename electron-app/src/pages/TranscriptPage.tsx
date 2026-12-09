@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import SuggestToDoc from "../SendSuggestion";
 
 function TranscriptPage() {
   const [transcriptLines, setTranscriptLines] = useState<string[]>([]);
@@ -6,7 +7,9 @@ function TranscriptPage() {
   const [error, setError] = useState("");
   const [response, setResponse] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
-  const [activeTab, setActiveTab] = useState<"transcript" | "notes">("transcript");
+  const [activeTab, setActiveTab] = useState<"transcript" | "notes">(
+    "transcript",
+  );
   const requestIdRef = useRef(0);
 
   const loadTranscript = async (file: File | undefined) => {
@@ -23,7 +26,9 @@ function TranscriptPage() {
     } catch (readError) {
       if (requestId !== requestIdRef.current) return;
       console.error("Failed to read transcript file:", readError);
-      setError("The selected file could not be read. Please try another text file.");
+      setError(
+        "The selected file could not be read. Please try another text file.",
+      );
       setTranscriptLines([]);
       setFileName("");
       return;
@@ -37,10 +42,15 @@ function TranscriptPage() {
       return;
     }
 
-    setTranscriptLines(contents.split(/\r?\n/).filter((line) => line.trim().length > 0));
+    setTranscriptLines(
+      contents.split(/\r?\n/).filter((line) => line.trim().length > 0),
+    );
     setIsGenerating(true);
     try {
-      const result = await window.ipcRenderer.invoke("generate-response", contents);
+      const result = await window.ipcRenderer.invoke(
+        "generate-response",
+        contents,
+      );
       if (requestId !== requestIdRef.current) return;
       if (typeof result.response !== "string") {
         throw new Error("The response service returned an invalid response.");
@@ -87,10 +97,18 @@ function TranscriptPage() {
         </div>
       </section>
 
-      {error && <p className="transcript-error" role="alert">{error}</p>}
+      {error && (
+        <p className="transcript-error" role="alert">
+          {error}
+        </p>
+      )}
 
       <article className="transcript-content">
-        <div className="transcript-tabs" role="tablist" aria-label="Transcript and notes">
+        <div
+          className="transcript-tabs"
+          role="tablist"
+          aria-label="Transcript and notes"
+        >
           <button
             className={`transcript-tab${activeTab === "transcript" ? " is-active" : ""}`}
             id="transcript-tab"
@@ -118,27 +136,45 @@ function TranscriptPage() {
           id={activeTab === "transcript" ? "transcript-panel" : "notes-panel"}
           className="transcript-panel"
           role="tabpanel"
-          aria-labelledby={activeTab === "transcript" ? "transcript-tab" : "notes-tab"}
+          aria-labelledby={
+            activeTab === "transcript" ? "transcript-tab" : "notes-tab"
+          }
         >
           <div className="transcript-content-header">
-            <h2>{activeTab === "transcript" ? "Transcript" : "Generated notes"}</h2>
+            <h2>
+              {activeTab === "transcript" ? "Transcript" : "Generated notes"}
+            </h2>
             {fileName && <p className="transcript-filename">{fileName}</p>}
           </div>
           <div className="transcript-panel-content">
             {activeTab === "transcript" && transcriptLines.length > 0 ? (
               <div className="transcript-lines">
                 {transcriptLines.map((line, index) => (
-                  <p className="transcript-line" key={`${index}-${line}`}>{line}</p>
+                  <p className="transcript-line" key={`${index}-${line}`}>
+                    {line}
+                  </p>
                 ))}
               </div>
             ) : activeTab === "notes" && isGenerating ? (
-              <p className="transcript-empty" role="status">Generating notes...</p>
+              <p className="transcript-empty" role="status">
+                Generating notes...
+              </p>
             ) : activeTab === "notes" && response ? (
-              <p className="transcript-line transcript-response">{response}</p>
+              <>
+                <p className="transcript-line transcript-response">
+                  {response}
+                </p>
+                <SuggestToDoc text="This is a test of SendSuggestion button"></SuggestToDoc>
+              </>
             ) : activeTab === "transcript" ? (
-              <p className="transcript-empty">Choose a text file to display its transcript, one line at a time.</p>
+              <p className="transcript-empty">
+                Choose a text file to display its transcript, one line at a
+                time.
+              </p>
             ) : (
-              <p className="transcript-empty">Upload a transcript to generate notes.</p>
+              <p className="transcript-empty">
+                Upload a transcript to generate notes.
+              </p>
             )}
           </div>
         </div>
