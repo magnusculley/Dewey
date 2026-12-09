@@ -4,7 +4,7 @@ import time
 import uvicorn
 import threading
 from capture import pids_capture
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from capture.app_capture import AppCapture
 from capture.mic_capture import MicCapture
@@ -21,6 +21,9 @@ class VerifyApiKeyRequest(BaseModel):
     provider: str
     api_key: str
 
+class SetModelRequest(BaseModel):
+    model: str
+
 app = FastAPI()
 app_capture = AppCapture()
 mic_capture = MicCapture()
@@ -28,6 +31,7 @@ LLM_instance = LLM()
 selected_pid: int | None = None
 chunk_queue.start_worker() # transcribes finished chunks in the background while recording continues
 recording_lock = threading.Lock()
+recording_chunk_index = 0
 
 
 @app.get("/audio-pids")
@@ -58,13 +62,22 @@ def start_recording():
     return {"status": "recording started"}
 
 
+@app.post("/recording/pause")
+def pause_recording():
+    with recording_lock:
+        app_capture.stop_capture()
+        mic_capture.stop_capture()
+    print("Pause recording")
+    return {"status": "recording paused"}
 
 
 @app.post("/recording/stop")
 def stop_recording():
+    global recording_chunk_index
     with recording_lock:
         app_capture.stop_capture()
         mic_capture.stop_capture()
+        recording_chunk_index = 0
     print("Stop recording")
     return {"status": "recording stopped"}
 
@@ -80,15 +93,15 @@ def get_models():
         models = LLM_instance.list_models()
         return models
     except RuntimeError as e:
-        return {"error": str(e)}
+        raise HTTPException(status_code=502, detail=str(e)) from e
     
 @app.post("/processing/set-model")
-def set_model(model_name: str):
+def set_model(request: SetModelRequest):
     try:
-        LLM_instance.set_model(model_name)
-        return {"status": "model set", "model": model_name}
+        LLM_instance.set_model(request.model)
+        return {"status": "model set", "model": request.model}
     except RuntimeError as e:
-        return {"error": str(e)}
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 #has to be guarded and at the end of file
 if __name__ == "__main__":

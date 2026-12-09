@@ -1,54 +1,82 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 
 import RecordingIcon from "../assets/recording.svg?react";
 import RecordingTimer from "../RecordingTimer";
 import AudioCaptureSelect from "../AudioCaptureSelect";
 import GoogleConnect from "../GoogleConnect";
+import type { RecordingContext } from "../AppLayout";
 
 function Home() {
-  const navigate = useNavigate();
-  const [recording, setRecording] = useState(false);
-  const [isPidSelected, setIsPidSelected] = useState(false);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const {
+    recording,
+    setRecording,
+    recordingTransitioning,
+    setRecordingTransitioning,
+    paused,
+    setPaused,
+    selectedPid,
+    setSelectedPid,
+    isLoading,
+    setIsLoading,
+    elapsedMs,
+    clearElapsed,
+  } = useOutletContext<RecordingContext>();
 
   return (
-    <>
-      <h1>Dewey</h1>
-      <div className="card">
-        <RecordingIcon
-          width="48px"
-          height="48px"
-          fill={recording ? "red" : "currentColor"}
-        />
-        {recording ? (
-          <p>Currently recording!</p>
-        ) : (
-          <p>Click to start recording</p>
-        )}
+    <main className="page home-page">
+      <header className="page-header">
+        <p className="eyebrow">DEWEY / RECORDING</p>
+        <h1>Record a conversation</h1>
+        <p className="page-description">
+          Choose what to capture, then start your recording.
+        </p>
+      </header>
 
-        <RecordingTimer
-          recording={recording}
-          setRecording={setRecording}
-          isPidSelected={isPidSelected}
-          isLoading={isLoading}
-        />
-      </div>
-      <div className="card">
-        <AudioCaptureSelect
-          setIsPidSelected={setIsPidSelected}
-          setIsLoading={setIsLoading}
-          isLoading={isLoading}
-        />
-      </div>
-      <button onClick={() => navigate("/transcript")}>
-        Open Transcript Page (blank for now)
-      </button>
-      <button onClick={() => navigate("/api-page")}>
-        Open API Dummy Page (blank for now)
-      </button>
+      <section className="recording-panel" aria-label="Recording controls">
+        <div className="recording-selectors">
+          <AudioCaptureSelect
+            recording={recording}
+            recordingTransitioning={recordingTransitioning}
+            selectedPid={selectedPid}
+            setSelectedPid={setSelectedPid}
+            setIsLoading={setIsLoading}
+            isLoading={isLoading}
+          />
+        </div>
+        <div className="recording-status">
+          <div
+            className={`recording-icon${recording && !paused ? " is-recording" : ""}`}
+          >
+            <RecordingIcon
+              width="64"
+              height="64"
+              fill={recording && !paused ? "#c0392b" : "currentColor"}
+              aria-hidden="true"
+            />
+          </div>
+          <p className="recording-prompt">
+            {recording
+              ? paused
+                ? "Recording paused"
+                : "Currently recording"
+              : "Ready when you are"}
+          </p>
+          <RecordingTimer
+            recording={recording}
+            setRecording={setRecording}
+            setRecordingTransitioning={setRecordingTransitioning}
+            clearElapsed={clearElapsed}
+            paused={paused}
+            setPaused={setPaused}
+            isPidSelected={selectedPid !== null}
+            isLoading={isLoading}
+            elapsedMs={elapsedMs}
+          />
+        </div>
+      </section>
       <GoogleConnect />
-    </>
+    </main>
   );
 }
+
 export default Home;

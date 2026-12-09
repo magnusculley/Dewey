@@ -9,7 +9,7 @@ export default function GoogleConnect() {
   useEffect(() => {
     window.ipcRenderer
       .invoke("google-status")
-      .then((s: { connected: boolean }) => setConnected(s.connected))
+      .then((connected: boolean) => setConnected(connected))
       .catch((err) => console.error("Failed to check Google status", err));
   }, []);
 
