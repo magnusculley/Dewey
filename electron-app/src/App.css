@@ -344,6 +344,21 @@
 }
 
 .transcript-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.transcript-panel {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.transcript-panel-content {
   min-height: 0;
   flex: 1;
   overflow-y: auto;
@@ -351,6 +366,7 @@
 
 .transcript-content-header {
   display: flex;
+  flex: 0 0 auto;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
@@ -366,6 +382,7 @@
 
 .transcript-tabs {
   display: flex;
+  flex: 0 0 auto;
   gap: 0.5rem;
   margin-bottom: 1.5rem;
   border-bottom: 1px solid #d5d5d5;

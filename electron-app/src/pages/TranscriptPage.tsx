@@ -116,6 +116,7 @@ function TranscriptPage() {
         </div>
         <div
           id={activeTab === "transcript" ? "transcript-panel" : "notes-panel"}
+          className="transcript-panel"
           role="tabpanel"
           aria-labelledby={activeTab === "transcript" ? "transcript-tab" : "notes-tab"}
         >
@@ -123,21 +124,23 @@ function TranscriptPage() {
             <h2>{activeTab === "transcript" ? "Transcript" : "Generated notes"}</h2>
             {fileName && <p className="transcript-filename">{fileName}</p>}
           </div>
-          {activeTab === "transcript" && transcriptLines.length > 0 ? (
-            <div className="transcript-lines">
-              {transcriptLines.map((line, index) => (
-                <p className="transcript-line" key={`${index}-${line}`}>{line}</p>
-              ))}
-            </div>
-          ) : activeTab === "notes" && isGenerating ? (
-            <p className="transcript-empty" role="status">Generating notes...</p>
-          ) : activeTab === "notes" && response ? (
-            <p className="transcript-line transcript-response">{response}</p>
-          ) : activeTab === "transcript" ? (
-            <p className="transcript-empty">Choose a text file to display its transcript, one line at a time.</p>
-          ) : (
-            <p className="transcript-empty">Upload a transcript to generate notes.</p>
-          )}
+          <div className="transcript-panel-content">
+            {activeTab === "transcript" && transcriptLines.length > 0 ? (
+              <div className="transcript-lines">
+                {transcriptLines.map((line, index) => (
+                  <p className="transcript-line" key={`${index}-${line}`}>{line}</p>
+                ))}
+              </div>
+            ) : activeTab === "notes" && isGenerating ? (
+              <p className="transcript-empty" role="status">Generating notes...</p>
+            ) : activeTab === "notes" && response ? (
+              <p className="transcript-line transcript-response">{response}</p>
+            ) : activeTab === "transcript" ? (
+              <p className="transcript-empty">Choose a text file to display its transcript, one line at a time.</p>
+            ) : (
+              <p className="transcript-empty">Upload a transcript to generate notes.</p>
+            )}
+          </div>
         </div>
       </article>
     </main>
