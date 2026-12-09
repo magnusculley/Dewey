@@ -4,7 +4,6 @@ import RecordingIcon from "../assets/recording.svg?react";
 import RecordingTimer from "../RecordingTimer";
 import AudioCaptureSelect from "../AudioCaptureSelect";
 import GoogleConnect from "../GoogleConnect";
-import SuggestToDoc from "../SendSuggestion";
 import type { RecordingContext } from "../AppLayout";
 
 function Home() {
@@ -76,7 +75,6 @@ function Home() {
         </div>
       </section>
       <GoogleConnect />
-      <SuggestToDoc text="This is a test of SendSuggestion button"></SuggestToDoc>
     </main>
   );
 }
