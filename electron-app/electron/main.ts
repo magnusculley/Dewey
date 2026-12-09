@@ -166,6 +166,11 @@ ipcMain.handle("get-models", async () => {
         method: "GET",
       },
     );
+    if (!response.ok) {
+      throw new Error(
+        `Fetching models failed (${response.status}): ${await response.text()}`,
+      );
+    }
     return await response.json();
   } catch (error) {
     console.error("Error fetching models:", error);
@@ -180,6 +185,11 @@ ipcMain.handle("set-model", async (_event, model: string) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ model }),
     });
+    if (!response.ok) {
+      throw new Error(
+        `Setting model failed (${response.status}): ${await response.text()}`,
+      );
+    }
     return await response.json();
   } catch (error) {
     console.error("Error setting model:", error);
