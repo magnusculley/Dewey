@@ -35,9 +35,16 @@ function startFastAPIServer() {
 function createWindow() {
   win = new BrowserWindow({
     icon: path.join(process.env.VITE_PUBLIC, "electron-vite.svg"),
+    show: false,
+    minWidth: 600,
+    minHeight: 400,
     webPreferences: {
       preload: path.join(__dirname, "preload.mjs"),
     },
+  });
+
+  win.once("ready-to-show", () => {
+    win?.show();
   });
 
   win.webContents.on("did-finish-load", () => {
