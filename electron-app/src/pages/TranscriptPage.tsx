@@ -36,6 +36,7 @@ function TranscriptPage() {
 
   return (
     <div>
+      <button> </button>
       <button onClick={() => navigate(-1)}>Back</button>
       <h1>Transcript</h1>
 

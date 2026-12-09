@@ -8,6 +8,9 @@ from processing.processing import load_transcribe_models, transcribe_audio
 from capture.app_capture import AppCapture
 from capture.mic_capture import MicCapture
     
+from capture.app_capture import AppCapture
+from capture.mic_capture import MicCapture
+from processing.processing import load_transcribe_model, transcribe_audio
 
 class SelectedProcess(BaseModel):
     pid: int
