@@ -58,7 +58,7 @@ class LLM:
 
         response = self.client.completion(
             model=self.model,
-            messages=[{"role": "user", "content": transcript}],
+            messages=[{"role": "user", "content": "This is a transcript, provide a summary: "+transcript}],
         )
         content = response.choices[0].message.content
         if content is None:
