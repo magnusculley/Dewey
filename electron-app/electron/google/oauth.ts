@@ -5,21 +5,29 @@ import fs from "fs";
 import path from "path";
 
 const SCOPES = ["https://www.googleapis.com/auth/drive.file"];
-const TOKEN_PATH = path.join(app.getPath("userData"), "google-token.bin");
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID!;
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET!;
 
-const FILE_ID_PATH = path.join(app.getPath("userData"), "selected-doc.json");
+const token_path = () => path.join(app.getPath("userData"), "google-token.bin");
+const file_id_path = () =>
+  path.join(app.getPath("userData"), "selected-doc.json");
 
 // checks if user is already signed in when app runs
 export function getSavedClient() {
-  if (!fs.existsSync(TOKEN_PATH)) {
+  try {
+    if (!fs.existsSync(token_path())) {
+      return null;
+    }
+    const refreshToken = safeStorage.decryptString(
+      fs.readFileSync(token_path()),
+    );
+    const client = new OAuth2Client(CLIENT_ID, CLIENT_SECRET);
+    client.setCredentials({ refresh_token: refreshToken });
+    return client;
+  } catch (error) {
+    console.error("Cound not load saved Google token", error);
     return null;
   }
-  const refreshToken = safeStorage.decryptString(fs.readFileSync(TOKEN_PATH));
-  const client = new OAuth2Client(CLIENT_ID, CLIENT_SECRET);
-  client.setCredentials({ refresh_token: refreshToken });
-  return client;
 }
 
 // Runs when the user clicks "Sign in with Google"
@@ -81,20 +89,25 @@ export async function signInWithGoogle() {
   const { tokens } = await client.getToken({ code, codeVerifier });
   client.setCredentials(tokens);
   fs.writeFileSync(
-    TOKEN_PATH,
+    token_path(),
     safeStorage.encryptString(tokens.refresh_token!),
   );
   return { client, fileId };
 }
 
 export function saveSelectedFileId(id: string) {
-  fs.writeFileSync(FILE_ID_PATH, JSON.stringify({ id }));
+  fs.writeFileSync(file_id_path(), JSON.stringify({ id }));
 }
 
 export function getSelectedFileId(): string | null {
   try {
-    return JSON.parse(fs.readFileSync(FILE_ID_PATH, "utf-8")).id;
+    return JSON.parse(fs.readFileSync(file_id_path(), "utf-8")).id;
   } catch {
     return null;
   }
+}
+
+export function signOutGoogle() {
+  fs.rmSync(token_path(), { force: true });
+  fs.rmSync(file_id_path(), { force: true });
 }
