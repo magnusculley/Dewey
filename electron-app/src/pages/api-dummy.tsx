@@ -1,11 +1,20 @@
 import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
+import type { ApiSettingsContext } from "../AppLayout";
 
 function ApiDummyPage() {
-  const [provider, setProvider] = useState("OpenAI");
-  const [apiKey, setApiKey] = useState("");
-  const [verified, setVerified] = useState(false);
-  const [selectedModel, setSelectedModel] = useState("");
-  const [models, setModels] = useState<string[]>([]);
+  const {
+    apiProvider: provider,
+    setApiProvider: setProvider,
+    apiKey,
+    setApiKey,
+    apiVerified: verified,
+    setApiVerified: setVerified,
+    selectedModel,
+    setSelectedModel,
+    models,
+    setModels,
+  } = useOutletContext<ApiSettingsContext>();
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState("");
 
