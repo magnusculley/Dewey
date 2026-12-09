@@ -9,6 +9,7 @@ import {
   getSavedClient,
   saveSelectedFileId,
   getSelectedFileId,
+  signOutGoogle,
 } from "./google/oauth";
 import { appendSuggestion, suggestFromFile } from "./google/googleDocs";
 
@@ -67,6 +68,10 @@ app.whenReady().then(() => {
 // 2. Terminate the Python server when Electron quits to avoid orphaned processes
 app.on("will-quit", () => {
   if (pythonProcess) {
+    // change this later so sign-in persists
+    signOutGoogle();
+    console.log("Signed out");
+
     pythonProcess.kill();
     pythonProcess = null;
   }
