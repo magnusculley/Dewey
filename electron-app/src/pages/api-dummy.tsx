@@ -153,6 +153,11 @@ function ApiDummyPage() {
             disabled={!verified}
           >
             {!verified && <option value="">Verify your API key first</option>}
+            {verified && (
+              <option value="" disabled>
+                {models.length ? "Choose a model" : "No available models"}
+              </option>
+            )}
             {verified &&
               models.map((model) => (
                 <option key={model} value={model}>
